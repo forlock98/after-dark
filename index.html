@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0a0e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="After Dark">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <title>After Dark</title>
+</head>
+<body>
+
+  <!-- HOME -->
+  <section id="home" class="screen">
+    <div class="home-head">
+      <h1>After Dark</h1>
+      <p class="muted">A game for two</p>
+    </div>
+    <div class="home-menu">
+      <button class="menu-btn" data-go="game">
+        <span class="menu-title">Card Game</span>
+        <span class="menu-sub">Questions, dares &amp; surprises in 4 levels</span>
+      </button>
+      <button class="menu-btn" data-go="positions">
+        <span class="menu-title">Position Decider</span>
+        <span class="menu-sub">Pick your mood, get a position</span>
+      </button>
+    </div>
+    <button class="link-btn" data-go="manage">Manage cards</button>
+  </section>
+
+  <!-- CARD GAME -->
+  <section id="game" class="screen" hidden>
+    <header class="bar">
+      <button class="bar-btn" data-go="home">‹ Back</button>
+      <h2>Card Game</h2>
+      <button class="bar-btn" id="newGameBtn">New game</button>
+    </header>
+
+    <div class="levels" id="levelPicker"></div>
+
+    <div class="card-wrap">
+      <article class="card" id="card">
+        <p class="card-empty">Pick a level and draw a card.</p>
+      </article>
+    </div>
+
+    <button class="primary" id="drawBtn">Draw a card</button>
+  </section>
+
+  <!-- POSITIONS -->
+  <section id="positions" class="screen" hidden>
+    <header class="bar">
+      <button class="bar-btn" data-go="home">‹ Back</button>
+      <h2>Position Decider</h2>
+      <span class="bar-btn ghost"></span>
+    </header>
+
+    <div id="filters"></div>
+
+    <div class="card-wrap">
+      <article class="card" id="posCard">
+        <p class="card-empty">Choose what you're in the mood for, then generate.</p>
+      </article>
+    </div>
+
+    <button class="primary" id="posBtn">Generate</button>
+    <p class="fine" id="posCount"></p>
+  </section>
+
+  <!-- MANAGE CARDS -->
+  <section id="manage" class="screen" hidden>
+    <header class="bar">
+      <button class="bar-btn" data-go="home">‹ Back</button>
+      <h2>Manage Cards</h2>
+      <button class="bar-btn" id="addCardBtn">+ Add</button>
+    </header>
+
+    <div class="seg" id="manageLevels"></div>
+    <div class="chips" id="manageTypes"></div>
+    <ul class="card-list" id="cardList"></ul>
+
+    <button class="link-btn danger" id="resetCardsBtn">Restore default cards</button>
+  </section>
+
+  <!-- EDIT DIALOG -->
+  <dialog id="editDialog">
+    <form method="dialog" id="editForm">
+      <h3 id="editTitle">Edit card</h3>
+      <label>Level
+        <select id="editLevel">
+          <option value="1">1 · Simple</option>
+          <option value="2">2 · Mid</option>
+          <option value="3">3 · Hard</option>
+          <option value="4">4 · Taboo</option>
+        </select>
+      </label>
+      <label>Type
+        <select id="editType">
+          <option value="answer">Answer</option>
+          <option value="action">Action</option>
+          <option value="special">Special</option>
+        </select>
+      </label>
+      <label>Text
+        <textarea id="editText" rows="5" required></textarea>
+      </label>
+      <p class="fine left" id="editHint">For special cards, start with "Redeem later:", "Picture request:", "Video request:" or "Punishment:". For one person only, start with "For her:" or "For him:".</p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="editCancel">Cancel</button>
+        <button type="submit" class="primary small" id="editSave">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="cards.js"></script>
+  <script src="positions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
