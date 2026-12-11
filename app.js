@@ -158,17 +158,20 @@ $("#setupForm").addEventListener("submit", (e) => {
 function renderPlayers() {
   const strip = $("#playerStrip");
   strip.innerHTML = "";
+  // highlight whose turn it is right now: the one who drew the card on screen,
+  // or, before the first draw, the one who starts
+  const now = session.current && session.currentBy ? session.currentBy : session.turn;
   for (const g of PLAYERS) {
     const open = session.inventory.filter((i) => i.holder === g && !i.redeemed).length;
     strip.append(el("button", {
-      class: "player" + (session.turn === g ? " next" : ""),
+      class: "player" + (now === g ? " next" : ""),
       onclick: () => { invTab = g; go("inventory"); }
     },
       el("span", { class: "p-main" },
         el("span", { class: "p-name" }, playerName(g)),
         el("span", { class: "p-sub" }, open ? open + " in inventory" : "Inventory empty")
       ),
-      session.turn === g ? el("span", { class: "p-next" }, "Next") : null
+      now === g ? el("span", { class: "p-next" }, "Your turn") : null
     ));
   }
 }
@@ -192,15 +195,31 @@ function addToInventory(card, by) {
   const twoSided = /If you're the (woman|man):/i.test(body);
   // two-sided "owed" cards: each of you owes the other, so both of you hold one
   const holders = kind === "owed" ? (twoSided && !forOne ? ["her", "him"] : [other(doer)]) : [doer];
+  const added = [];
   for (const holder of holders) {
-    session.inventory.push({
+    const item = {
       id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       label, text: body, level: card.level, kind, holder,
       from: kind === "owed" ? other(holder) : null,
       redeemed: false
-    });
+    };
+    session.inventory.push(item);
+    added.push({ label, kind, holder, from: item.from });
   }
-  return holders;
+  return added;
+}
+
+// Plain words for who does what with a saved card.
+const SENT_LABELS = ["Picture request", "Video request", "Voice note"];
+function whoLine(it, forHolder) {
+  const holder = forHolder ? "you" : playerName(it.holder);
+  if (it.kind === "owed") {
+    return SENT_LABELS.includes(it.label)
+      ? playerName(it.from) + " sends this to " + holder
+      : playerName(it.from) + " owes this to " + holder;
+  }
+  if (it.kind === "kept") return forHolder ? "Yours to play whenever you want" : playerName(it.holder) + " keeps this to play later";
+  return forHolder ? "Your Finale for tonight" : playerName(it.holder) + "'s Finale for tonight";
 }
 
 let invTab = "her";
@@ -226,9 +245,7 @@ function renderInventory() {
     list.append(el("li", { class: "list-empty" }, playerName(invTab) + "'s inventory is empty. Coupons, Finales and requests land here when they're drawn."));
   }
   for (const it of items) {
-    const who = it.kind === "owed" ? playerName(it.from) + " owes you"
-      : it.kind === "kept" ? "Yours to play"
-      : "Yours for tonight";
+    const who = whoLine(it, true);
     list.append(el("li", { class: "card-item inv-item" + (it.redeemed ? " redeemed" : "") },
       el("div", { class: "row" },
         el("span", { class: "badge", style: "--bc:" + (LABEL_COLORS[it.label] || "var(--special)") }, it.label),
@@ -257,6 +274,8 @@ function renderGame() {
   const cards = allCards();
   const picker = $("#levelPicker");
   picker.innerHTML = "";
+  const firstDraw = !session.current && session.used.length === 0;
+  if (firstDraw && remainingFor(1, cards).length) session.level = 1;
   for (const lv of [1, 2, 3, 4]) {
     const left = remainingFor(lv, cards).length;
     const btn = el("button", {
@@ -267,7 +286,9 @@ function renderGame() {
       el("span", { class: "lv-name" }, LEVELS[lv].name),
       el("span", { class: "lv-left" }, left === 0 ? "done" : left + " left")
     );
-    btn.disabled = left === 0; // a finished level can't be picked again until New game
+    // a finished level can't be picked again until New game,
+    // and every game opens with a Simple card
+    btn.disabled = left === 0 || (firstDraw && lv !== 1);
     picker.append(btn);
   }
   let tag = picker.nextElementSibling;
@@ -294,7 +315,8 @@ function renderCurrentCard(cards) {
   const card = session.current && cards.find((c) => c.id === session.current);
   if (!card) {
     box.append(el("p", { class: "card-empty" }, session.coinNote
-      ? "The coin says " + playerName(session.turn) + " goes first. Pick a level and draw."
+      ? "The coin says " + playerName(session.turn) + " goes first. The first card is always Simple."
+      : session.used.length === 0 ? "The first card is always Simple. Draw to start."
       : "Pick a level and draw a card."));
     return;
   }
@@ -310,8 +332,9 @@ function renderCurrentCard(cards) {
     ),
     ...(label ? [el("p", { class: "card-sub", style: LABEL_COLORS[label] ? "color:" + LABEL_COLORS[label] : "" }, label)] : []),
     renderBody(body),
-    ...(saved.length ? [el("p", { class: "card-saved" },
-      saved.length > 1 ? "Saved to both inventories" : "Saved to " + playerName(saved[0]) + "'s inventory")] : [])
+    ...saved.map((it) => typeof it === "string"
+      ? el("p", { class: "card-saved" }, "Saved to " + playerName(it) + "'s inventory")
+      : el("p", { class: "card-saved" }, whoLine(it, false) + " · saved in " + playerName(it.holder) + "'s inventory"))
   );
 }
 
@@ -368,6 +391,7 @@ function renderBody(text) {
 
 function drawCard() {
   const cards = allCards();
+  if (session.used.length === 0 && remainingFor(1, cards).length) session.level = 1;
   const pool = remainingFor(session.level, cards);
   if (!pool.length) return renderGame();
 
@@ -397,7 +421,7 @@ function drawCard() {
 $("#drawBtn").addEventListener("click", drawCard);
 $("#newGameBtn").addEventListener("click", () => {
   if (!confirm("Start a new game? Names, both inventories and the deck will all be reset.")) return;
-  session = freshSession(session.level);
+  session = freshSession(1);
   save(KEY_SESSION, session);
   go("setup");
 });
