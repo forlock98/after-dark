@@ -14,7 +14,10 @@ const TYPES = {
   special: { label: "Special", color: "var(--special)" }
 };
 const TYPE_WEIGHTS = { answer: 45, action: 45, special: 10 };
-const SPECIAL_LABELS = ["Redeem later", "Picture request", "Video request", "Punishment"];
+const SPECIAL_LABELS = ["Redeem later", "Keep this", "Finale", "Picture request", "Video request", "Voice note", "Punishment"];
+// "Redeem later" = you owe it to your partner. "Keep this" = a coupon you keep for yourself.
+// "Finale" = keep it until someone is ready to finish tonight, then do exactly what it says.
+const LABEL_COLORS = { "Keep this": "var(--answer)", "Finale": "var(--rose)" };
 
 // ---------- storage ----------
 const KEY_SESSION = "ad.session";
@@ -92,10 +95,17 @@ function el(tag, attrs = {}, ...children) {
 function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 // ---------- navigation ----------
+let currentScreen = "home";
+let invReturn = "home"; // where the inventory's Back button goes
 function go(screen) {
+  if (screen === "game" && !hasPlayers()) screen = "setup";
+  if (screen === "inventory" && currentScreen !== "inventory") invReturn = currentScreen;
+  currentScreen = screen;
   document.querySelectorAll(".screen").forEach((s) => (s.hidden = s.id !== screen));
   window.scrollTo(0, 0);
   if (screen === "game") renderGame();
+  if (screen === "setup") renderSetup();
+  if (screen === "inventory") renderInventory();
   if (screen === "positions") renderFilters();
   if (screen === "manage") renderManage();
 }
@@ -106,8 +116,137 @@ document.querySelectorAll("[data-go]").forEach((b) =>
 // ============================================================
 //  CARD GAME
 // ============================================================
+// session = {
+//   used, level, current          the deck
+//   players: { her, him }         names, asked before each new game
+//   turn: "her" | "him"           who draws next
+//   currentBy, currentSaved       who drew the shown card, whose inventory it went to
+//   inventory: [{ id, label, text, level, kind, holder, from, redeemed }]
+// }
+function freshSession(level = 1) {
+  return { used: [], level, current: null, players: null, turn: "her", currentBy: null, currentSaved: null, coinNote: false, inventory: [] };
+}
 let session = load(KEY_SESSION, null);
-if (!session || !Array.isArray(session.used)) session = { used: [], level: 1, current: null };
+if (!session || !Array.isArray(session.used)) session = freshSession();
+session = Object.assign(freshSession(session.level || 1), session);
+if (!Array.isArray(session.inventory)) session.inventory = [];
+
+// ---------- players & turns ----------
+const PLAYERS = ["her", "him"];
+const other = (g) => (g === "her" ? "him" : "her");
+function hasPlayers() { return !!(session.players && session.players.her && session.players.him); }
+function playerName(g) {
+  return (session.players && session.players[g]) || (g === "her" ? "Her" : "Him");
+}
+
+function renderSetup() {
+  $("#herName").value = "";
+  $("#himName").value = "";
+}
+$("#setupForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  session.players = {
+    her: $("#herName").value.trim() || "Her",
+    him: $("#himName").value.trim() || "Him"
+  };
+  session.turn = Math.random() < 0.5 ? "her" : "him"; // coin flip
+  session.coinNote = true;
+  save(KEY_SESSION, session);
+  go("game");
+});
+
+function renderPlayers() {
+  const strip = $("#playerStrip");
+  strip.innerHTML = "";
+  for (const g of PLAYERS) {
+    const open = session.inventory.filter((i) => i.holder === g && !i.redeemed).length;
+    strip.append(el("button", {
+      class: "player" + (session.turn === g ? " next" : ""),
+      onclick: () => { invTab = g; go("inventory"); }
+    },
+      el("span", { class: "p-main" },
+        el("span", { class: "p-name" }, playerName(g)),
+        el("span", { class: "p-sub" }, open ? open + " in inventory" : "Inventory empty")
+      ),
+      session.turn === g ? el("span", { class: "p-next" }, "Next") : null
+    ));
+  }
+}
+
+// ---------- inventory ----------
+// Which special cards are saved, and how:
+//   owed   = the person the card is for owes it; their partner holds it and claims it
+//   kept   = the person the card is for keeps it to play later
+//   finale = the person the card is for keeps it until they finish tonight
+const INVENTORY_KINDS = {
+  "Redeem later": "owed", "Picture request": "owed", "Video request": "owed", "Voice note": "owed",
+  "Keep this": "kept", "Finale": "finale"
+};
+function addToInventory(card, by) {
+  if (card.type !== "special") return null;
+  const { label, body } = splitSpecial(card.text);
+  const kind = INVENTORY_KINDS[label];
+  if (!kind) return null;
+  const forOne = body.match(/^For (her|him):/i);
+  const doer = forOne ? forOne[1].toLowerCase() : by;
+  const twoSided = /If you're the (woman|man):/i.test(body);
+  // two-sided "owed" cards: each of you owes the other, so both of you hold one
+  const holders = kind === "owed" ? (twoSided && !forOne ? ["her", "him"] : [other(doer)]) : [doer];
+  for (const holder of holders) {
+    session.inventory.push({
+      id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      label, text: body, level: card.level, kind, holder,
+      from: kind === "owed" ? other(holder) : null,
+      redeemed: false
+    });
+  }
+  return holders;
+}
+
+let invTab = "her";
+function renderInventory() {
+  const tabs = $("#invTabs");
+  const list = $("#invList");
+  tabs.innerHTML = "";
+  list.innerHTML = "";
+  if (!hasPlayers()) {
+    list.append(el("li", { class: "list-empty" }, "Start a card game and enter your names first. Coupons, Finales and requests land here as you draw them."));
+    return;
+  }
+  for (const g of PLAYERS) {
+    const open = session.inventory.filter((i) => i.holder === g && !i.redeemed).length;
+    tabs.append(el("button", {
+      class: "chip" + (invTab === g ? " active" : ""),
+      onclick: () => { invTab = g; renderInventory(); }
+    }, playerName(g) + " (" + open + ")"));
+  }
+  const mine = session.inventory.filter((i) => i.holder === invTab);
+  const items = [...mine.filter((i) => !i.redeemed).reverse(), ...mine.filter((i) => i.redeemed)];
+  if (!items.length) {
+    list.append(el("li", { class: "list-empty" }, playerName(invTab) + "'s inventory is empty. Coupons, Finales and requests land here when they're drawn."));
+  }
+  for (const it of items) {
+    const who = it.kind === "owed" ? playerName(it.from) + " owes you"
+      : it.kind === "kept" ? "Yours to play"
+      : "Yours for tonight";
+    list.append(el("li", { class: "card-item inv-item" + (it.redeemed ? " redeemed" : "") },
+      el("div", { class: "row" },
+        el("span", { class: "badge", style: "--bc:" + (LABEL_COLORS[it.label] || "var(--special)") }, it.label),
+        el("button", { class: "inv-toggle", onclick: () => toggleRedeemed(it.id) }, it.redeemed ? "Undo" : "Mark redeemed")
+      ),
+      el("p", { class: "inv-who" }, (it.redeemed ? "Redeemed · " : "") + who + " · " + LEVELS[it.level].name),
+      el("div", { class: "inv-body" }, renderBody(it.text))
+    ));
+  }
+}
+function toggleRedeemed(id) {
+  const it = session.inventory.find((i) => i.id === id);
+  if (!it) return;
+  it.redeemed = !it.redeemed;
+  save(KEY_SESSION, session);
+  renderInventory();
+}
+$("#invBack").addEventListener("click", () => go(invReturn === "inventory" ? "home" : invReturn));
 
 function remainingFor(level, cards) {
   const used = new Set(session.used);
@@ -128,6 +267,7 @@ function renderGame() {
       el("span", { class: "lv-name" }, LEVELS[lv].name),
       el("span", { class: "lv-left" }, left === 0 ? "done" : left + " left")
     );
+    btn.disabled = left === 0; // a finished level can't be picked again until New game
     picker.append(btn);
   }
   let tag = picker.nextElementSibling;
@@ -137,10 +277,12 @@ function renderGame() {
   }
   tag.textContent = LEVELS[session.level].tag;
 
+  renderPlayers();
+
   const left = remainingFor(session.level, cards).length;
   const draw = $("#drawBtn");
   draw.disabled = left === 0;
-  draw.textContent = left === 0 ? "Level finished" : "Draw a card";
+  draw.textContent = left === 0 ? "Level finished" : "Draw for " + playerName(session.turn);
 
   renderCurrentCard(cards);
 }
@@ -151,20 +293,41 @@ function renderCurrentCard(cards) {
   box.style.removeProperty("--accent");
   const card = session.current && cards.find((c) => c.id === session.current);
   if (!card) {
-    box.append(el("p", { class: "card-empty" }, "Pick a level and draw a card."));
+    box.append(el("p", { class: "card-empty" }, session.coinNote
+      ? "The coin says " + playerName(session.turn) + " goes first. Pick a level and draw."
+      : "Pick a level and draw a card."));
     return;
   }
   const t = TYPES[card.type];
   box.style.setProperty("--accent", t.color);
   const { label, body } = card.type === "special" ? splitSpecial(card.text) : { label: null, body: card.text };
+  const saved = Array.isArray(session.currentSaved) ? session.currentSaved : [];
   box.append(
     el("div", { class: "card-meta" },
       el("span", { class: "badge", style: "--bc:" + t.color }, t.label),
-      el("span", { class: "card-level" }, card.level + " · " + LEVELS[card.level].name)
+      el("span", { class: "card-level" },
+        (session.currentBy ? playerName(session.currentBy) + "'s card · " : card.level + " · ") + LEVELS[card.level].name)
     ),
-    ...(label ? [el("p", { class: "card-sub" }, label)] : []),
-    renderBody(body)
+    ...(label ? [el("p", { class: "card-sub", style: LABEL_COLORS[label] ? "color:" + LABEL_COLORS[label] : "" }, label)] : []),
+    renderBody(body),
+    ...(saved.length ? [el("p", { class: "card-saved" },
+      saved.length > 1 ? "Saved to both inventories" : "Saved to " + playerName(saved[0]) + "'s inventory")] : [])
   );
+}
+
+// "[Label] text [Label] text ..." becomes a list of labelled steps.
+const STEP_RE = /\[([^\]]+)\]\s*/;
+function renderSteps(text) {
+  const parts = text.split(/\[([^\]]+)\]\s*/);
+  const wrap = el("div", { class: "steps" });
+  if (parts[0].trim()) wrap.append(el("p", { class: "split-intro" }, parts[0].trim()));
+  for (let i = 1; i < parts.length; i += 2) {
+    wrap.append(el("div", { class: "step" },
+      el("span", { class: "split-who" }, parts[i].trim()),
+      el("p", {}, (parts[i + 1] || "").trim())
+    ));
+  }
+  return wrap;
 }
 
 // "If you're the woman: ... If you're the man: ..." becomes two labelled blocks.
@@ -172,19 +335,28 @@ function renderBody(text) {
   // "For her: ..." / "For him: ..." = a card for one person, whoever drew it.
   const single = text.match(/^For (her|him):\s*/i);
   if (single) {
+    const rest = text.slice(single[0].length);
+    const forWho = "For " + playerName(single[1].toLowerCase());
+    if (STEP_RE.test(rest)) {
+      return el("div", { class: "card-text split has-steps" },
+        el("span", { class: "split-who for-who" }, forWho),
+        renderSteps(rest)
+      );
+    }
     return el("div", { class: "card-text split" },
       el("div", { class: "split-part" },
-        el("span", { class: "split-who" }, "For " + single[1].toLowerCase()),
-        el("p", {}, text.slice(single[0].length))
+        el("span", { class: "split-who" }, forWho),
+        el("p", {}, rest)
       )
     );
   }
+  if (STEP_RE.test(text)) return el("div", { class: "card-text split has-steps" }, renderSteps(text));
   const parts = text.split(/If you're the (man|woman):\s*/i);
   if (parts.length < 3) return el("p", { class: "card-text" }, text);
   const wrap = el("div", { class: "card-text split" });
   if (parts[0].trim()) wrap.append(el("p", { class: "split-intro" }, parts[0].trim()));
   for (let i = 1; i < parts.length; i += 2) {
-    const who = parts[i].toLowerCase() === "woman" ? "Her" : "Him";
+    const who = playerName(parts[i].toLowerCase() === "woman" ? "her" : "him");
     const line = parts[i + 1].trim();
     wrap.append(el("div", { class: "split-part" },
       el("span", { class: "split-who" }, who),
@@ -211,25 +383,34 @@ function drawCard() {
     if (roll < 0) { chosen = t; break; }
   }
   const card = pickRandom(byType[chosen]);
+  const by = session.turn;
   session.used.push(card.id);
   session.current = card.id;
+  session.currentBy = by;
+  session.currentSaved = addToInventory(card, by);
+  session.turn = other(by);
+  session.coinNote = false;
   save(KEY_SESSION, session);
   renderGame();
 }
 
 $("#drawBtn").addEventListener("click", drawCard);
 $("#newGameBtn").addEventListener("click", () => {
-  if (!confirm("Start a new game? All cards will be back in the deck.")) return;
-  session = { used: [], level: session.level, current: null };
+  if (!confirm("Start a new game? Names, both inventories and the deck will all be reset.")) return;
+  session = freshSession(session.level);
   save(KEY_SESSION, session);
-  renderGame();
+  go("setup");
 });
 
 // ============================================================
 //  POSITION DECIDER
 // ============================================================
-const FILTER_LABELS = { type: "Position", location: "Location", intimacy: "Intimacy", intensity: "Intensity" };
-let filters = Object.assign({ type: "Any", location: "Any", intimacy: "Any", intensity: "Any" }, load(KEY_FILTERS, {}));
+const FILTER_LABELS = { type: "Position", location: "Location", intimacy: "Intimacy", intensity: "Intensity", lead: "Who leads" };
+let filters = Object.assign({ type: "Any", location: "Any", intimacy: "Any", intensity: "Any", lead: "Any" }, load(KEY_FILTERS, {}));
+// forget saved filter values that no longer exist
+for (const k of Object.keys(FILTER_LABELS)) {
+  if (filters[k] !== "Any" && !POSITION_FILTERS[k].includes(filters[k])) filters[k] = "Any";
+}
 
 function matchingPositions() {
   return POSITIONS.filter((p) =>
@@ -270,8 +451,10 @@ function generatePosition() {
       el("span", { class: "card-level" }, p.intensity.join(" / "))
     ),
     el("h3", { class: "card-title" }, p.name),
-    el("p", { class: "card-tags" }, [p.location.join(", "), p.intimacy.join(", ")].join(" · ")),
-    el("p", { class: "card-desc" }, p.desc)
+    el("p", { class: "card-tags" }, [p.location.join(", "), p.intimacy.join(", "), p.lead.join(", ")].join(" · ")),
+    el("p", { class: "card-desc" }, p.desc),
+    ...(p.tip ? [el("p", { class: "pos-extra" }, el("span", { class: "split-who" }, "Tip"), p.tip)] : []),
+    ...(p.spice ? [el("p", { class: "pos-extra" }, el("span", { class: "split-who" }, "Spice it up"), p.spice)] : [])
   );
   $("#posBtn").scrollIntoView({ block: "end" });
 }

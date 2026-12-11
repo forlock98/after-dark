@@ -2,8 +2,10 @@
 
 A private game for two, made to run on one iPhone. It has two modes:
 
-- **Card Game:** 4 levels (Simple, Mid, Hard, Taboo). Each draw is a random card from the chosen level: Answer 45%, Action 45%, Special 10%. A card never repeats until you tap **New game**. When a level runs out of cards, its button turns into "Level finished". Your progress is saved, so closing the app is fine.
-- **Position Decider:** Pick a position type, location, intimacy and intensity (or leave any of them on *Any*), then tap **Generate**.
+- **Card Game:** 4 levels (Simple, Mid, Hard, Taboo). Before a game starts you enter both names; a coin flip decides who draws first, then you take turns. Each draw is a random card from the chosen level: Answer 45%, Action 45%, Special 10%. A card never repeats until you tap **New game**. When a level runs out of cards, its button is disabled. Your progress is saved, so closing the app is fine.
+- **Inventory:** coupons (Redeem later, Keep this), Finales and photo/video/voice requests are saved to the right player's inventory automatically. Tap **Mark redeemed** when one is used. **New game** clears the names, both inventories and the deck.
+- **Position Decider:** Pick a position type, location, intimacy, intensity and who leads (or leave any of them on *Any*), then tap **Generate**.
+- **How it works** (the *i* button on the home screen): rules for the tally and coupons, plus guides.
 
 ## Files
 
@@ -41,7 +43,7 @@ action: [
 ],
 ```
 
-Special cards start with a label: `Redeem later:`, `Picture request:`, `Video request:` or `Punishment:`.
+Special cards start with a label: `Redeem later:`, `Keep this:`, `Finale:`, `Picture request:`, `Video request:`, `Voice note:` or `Punishment:`. A card for one person starts with `For her:` or `For him:` (after the label, if there is one). For step-by-step cards, put a label in square brackets before each step: `[Do] ... [Say] ...`.
 
 Upload the changed file to GitHub, then reopen the app. It loads the newest version whenever you're online.
 

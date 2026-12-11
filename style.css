@@ -88,6 +88,50 @@ button { touch-action: manipulation; cursor: pointer; -webkit-user-select: none;
 }
 .link-btn.danger { color: #c96a7e; }
 
+#home { position: relative; }
+.info-btn {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 12px);
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+}
+.info-btn:active { background: var(--surface-2); }
+
+/* ---------- Info ---------- */
+.info { font-size: 15px; padding-bottom: 20px; }
+.info-group { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin: 18px 4px 8px; }
+.info-group:first-child { margin-top: 0; }
+.info details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; }
+.info details[open] { border-left: 3px solid var(--rose); }
+.info summary {
+  list-style: none;
+  padding: 15px 16px;
+  font-family: var(--serif);
+  font-size: 19px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.info summary::-webkit-details-marker { display: none; }
+.info summary::after { content: "+"; color: var(--rose); font-family: var(--sans); font-size: 22px; line-height: 1; }
+.info details[open] summary::after { content: "\2013"; }
+.info .sec { padding: 0 16px 14px; }
+.info h4 { font-family: var(--serif); font-weight: 500; font-size: 16px; color: var(--rose); margin: 16px 0 6px; }
+.info p { margin: 0 0 10px; color: var(--text); }
+.info ul { margin: 0; padding-left: 20px; }
+.info li { margin-bottom: 7px; }
+.info li::marker { color: var(--wine); }
+.info b { color: var(--answer); font-weight: 600; }
+
 /* ---------- Top bar ---------- */
 .bar {
   display: grid;
@@ -123,6 +167,7 @@ button { touch-action: manipulation; cursor: pointer; -webkit-user-select: none;
 .level.active { border-color: var(--lc); background: color-mix(in srgb, var(--lc) 18%, var(--surface)); }
 .level.active .lv-name { color: var(--lc); }
 .level.done { opacity: 0.45; }
+.level:disabled { color: var(--text); cursor: default; }
 .level-tag { text-align: center; color: var(--muted); font-size: 14px; margin: 10px 0 0; }
 
 /* ---------- Card ---------- */
@@ -179,10 +224,18 @@ button { touch-action: manipulation; cursor: pointer; -webkit-user-select: none;
   color: var(--muted);
   margin-bottom: 3px;
 }
+.card-text.has-steps { font-size: 17px; gap: 10px; }
+.steps { display: flex; flex-direction: column; gap: 10px; }
+.step { border-left: 2px solid var(--line); padding-left: 12px; }
+.step p { margin: 0; line-height: 1.4; }
+.step .split-who { color: var(--rose); }
+.for-who { color: var(--text); margin-bottom: 0; }
 #posCard { min-height: 230px; }
 .card-tags { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
 .card-title { font-family: var(--serif); font-size: 30px; margin: 22px 0 4px; font-weight: 500; }
 .card-desc { font-size: 17px; line-height: 1.5; margin: auto 0 0; padding-top: 20px; }
+.pos-extra { font-size: 15px; line-height: 1.45; margin: 14px 0 0; padding-left: 12px; border-left: 2px solid var(--line); color: var(--text); }
+.pos-extra .split-who { color: var(--rose); }
 
 /* ---------- Buttons ---------- */
 .primary {
@@ -224,6 +277,72 @@ button { touch-action: manipulation; cursor: pointer; -webkit-user-select: none;
   font-size: 14px;
 }
 .chip.active { background: color-mix(in srgb, var(--rose) 22%, var(--surface)); border-color: var(--rose); color: #fff; }
+
+/* ---------- Players & turns ---------- */
+.players { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.player {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  min-width: 0;
+}
+.player:active { background: var(--surface-2); }
+.player.next { border-color: var(--rose); background: color-mix(in srgb, var(--rose) 12%, var(--surface)); }
+.p-main { display: flex; flex-direction: column; min-width: 0; }
+.p-name { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-sub { font-size: 12px; color: var(--muted); }
+.p-next {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--rose);
+  border: 1px solid color-mix(in srgb, var(--rose) 55%, transparent);
+  border-radius: 999px;
+  padding: 2px 7px;
+  flex-shrink: 0;
+}
+.card-saved {
+  margin: 20px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Names screen ---------- */
+.setup { display: flex; flex-direction: column; gap: 16px; margin-top: 8vh; }
+.setup-title { font-family: var(--serif); font-weight: 500; font-size: 28px; text-align: center; margin: 0 0 8px; }
+.setup label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.setup input {
+  font: inherit;
+  font-size: 18px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px 14px;
+}
+.setup input:focus { outline: none; border-color: var(--rose); }
+.setup .primary { margin-top: 10px; }
+
+/* ---------- Inventory ---------- */
+.inv-tabs { margin-bottom: 14px; }
+.inv-toggle { background: none; border: none; color: var(--rose); padding: 4px 0; font-size: 14px; }
+.inv-who { font-size: 13px !important; color: var(--muted); margin: 8px 0 4px !important; }
+.inv-body .card-text,
+.inv-body .card-text.split,
+.inv-body .card-text.has-steps { font-size: 16px; padding-top: 4px; gap: 8px; }
+.inv-body .steps { gap: 6px; }
+.inv-item.redeemed { opacity: 0.5; }
+.inv-item.redeemed .inv-body { text-decoration: line-through; }
+.inv-item.redeemed .inv-toggle { color: var(--muted); }
 
 /* ---------- Manage ---------- */
 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }

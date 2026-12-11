@@ -18,9 +18,10 @@
 
   <!-- HOME -->
   <section id="home" class="screen">
+    <button class="info-btn" data-go="info" aria-label="How marks and coupons work">i</button>
     <div class="home-head">
       <h1>After Dark</h1>
-      <p class="muted">A game for two</p>
+      <p class="muted">What happens here stays between you.</p>
     </div>
     <div class="home-menu">
       <button class="menu-btn" data-go="game">
@@ -30,6 +31,10 @@
       <button class="menu-btn" data-go="positions">
         <span class="menu-title">Position Decider</span>
         <span class="menu-sub">Pick your mood, get a position</span>
+      </button>
+      <button class="menu-btn" data-go="inventory">
+        <span class="menu-title">Inventory</span>
+        <span class="menu-sub">Coupons, Finales &amp; requests you're owed</span>
       </button>
     </div>
     <button class="link-btn" data-go="manage">Manage cards</button>
@@ -44,6 +49,7 @@
     </header>
 
     <div class="levels" id="levelPicker"></div>
+    <div class="players" id="playerStrip"></div>
 
     <div class="card-wrap">
       <article class="card" id="card">
@@ -52,6 +58,33 @@
     </div>
 
     <button class="primary" id="drawBtn">Draw a card</button>
+  </section>
+
+  <!-- PLAYERS (before a new game) -->
+  <section id="setup" class="screen" hidden>
+    <header class="bar">
+      <button class="bar-btn" data-go="home">‹ Back</button>
+      <h2>New game</h2>
+      <span class="bar-btn ghost"></span>
+    </header>
+    <form class="setup" id="setupForm">
+      <h3 class="setup-title">Who's playing tonight?</h3>
+      <label>Her name<input id="herName" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Her"></label>
+      <label>His name<input id="himName" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Him"></label>
+      <button class="primary" type="submit">Flip a coin &amp; start</button>
+      <p class="fine">A coin decides who draws first. After that, you take turns.</p>
+    </form>
+  </section>
+
+  <!-- INVENTORY -->
+  <section id="inventory" class="screen" hidden>
+    <header class="bar">
+      <button class="bar-btn" id="invBack">‹ Back</button>
+      <h2>Inventory</h2>
+      <span class="bar-btn ghost"></span>
+    </header>
+    <div class="chips inv-tabs" id="invTabs"></div>
+    <ul class="card-list" id="invList"></ul>
   </section>
 
   <!-- POSITIONS -->
@@ -72,6 +105,807 @@
 
     <button class="primary" id="posBtn">Generate</button>
     <p class="fine" id="posCount"></p>
+  </section>
+
+  <!-- INFO -->
+  <section id="info" class="screen" hidden>
+    <header class="bar">
+      <button class="bar-btn" data-go="home">‹ Back</button>
+      <h2>How it works</h2>
+      <span class="bar-btn ghost"></span>
+    </header>
+
+    <div class="info">
+      <p class="info-group">Game rules</p>
+
+      <details>
+        <summary>The tally &amp; marks</summary>
+        <div class="sec">
+          <p>The tally is a running count of how badly your partner has behaved. Keep it in your phone notes, on paper, or as pen strokes on their skin.</p>
+          <ul>
+            <li><b>Starting one:</b> some cards start a tally, or give you a rule to enforce. You can also start one yourself whenever a card says so.</li>
+            <li><b>Earning marks:</b> one mark each time your partner breaks a rule, makes a sound when told to be silent, says "no" to a command, finishes without permission, refuses a card, or hesitates on a hot seat question.</li>
+            <li><b>Punishment cards</b> can add marks directly, e.g. "Three marks on your tally".</li>
+            <li><b>Both of you</b> can have a tally. Each person collects marks against the other.</li>
+            <li><b>Cashing in:</b> when a "Cash in the tally" card comes up, or at the end of the night, the person holding the marks decides how they're paid off.</li>
+          </ul>
+          <h4>Ways to cash in marks</h4>
+          <ul>
+            <li>1 mark = 1 spank, counted out loud with a "thank you"</li>
+            <li>1 mark = 1 minute of whatever the holder chooses: oral, worship, massage, serving naked</li>
+            <li>1 mark = 1 edge before they're allowed to finish (or one day without finishing)</li>
+            <li>3 marks = one item of clothing they don't get back tonight</li>
+            <li>5 marks = the holder picks the next position, no discussion</li>
+            <li>5 marks = tied up for the next round</li>
+            <li>5 marks = a "Redeem later" coupon of the holder's choice</li>
+            <li>10 marks = a full night where the holder makes the rules</li>
+            <li>Lines to say out loud, over and over: "I belong to you", "I'll ask before I finish"</li>
+            <li>Save them: marks can roll over to the next game night</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Coupons: Redeem later &amp; Keep this</summary>
+        <div class="sec">
+          <p>Coupon cards aren't done now. There are two kinds:</p>
+          <ul>
+            <li><b>Redeem later:</b> the person who drew it owes it to their partner, who can claim it at any time.</li>
+            <li><b>Keep this:</b> the person who drew it keeps it for themselves: a veto, a get-out-of-punishment, a swap, a wish. They play it whenever they choose.</li>
+          </ul>
+          <h4>Using coupons</h4>
+          <ul>
+            <li><b>Keep them:</b> the app saves them for you. A Redeem later card goes into the partner's inventory ("Elif owes you"), and a Keep this card into the inventory of the person who drew it. Photo, video and voice requests are saved the same way as Redeem later, until they're sent.</li>
+            <li><b>Claim them:</b> show or text the coupon. A claimed coupon must be honored that day, or within the time the card says.</li>
+            <li><b>One use each:</b> tap "Mark redeemed" in the inventory once it's used. It stays crossed out at the bottom. Open the inventories from the main menu or by tapping a name in the card game. New game clears them.</li>
+            <li><b>Trade them:</b> swap a coupon for marks, or two small coupons for a bigger one, if you both agree.</li>
+          </ul>
+          <h4>Ideas for claiming coupons</h4>
+          <ul>
+            <li>Text the coupon in the middle of their workday, so they think about it all afternoon</li>
+            <li>Leave it on their pillow, the bathroom mirror, or in their bag</li>
+            <li>Slide it across the table at dinner without a word</li>
+            <li>Claim it the moment they walk through the door</li>
+            <li>Stack two coupons for one long night</li>
+            <li>Wake them up with it</li>
+            <li>Save one for a hotel night or a trip</li>
+            <li>Make them read it out loud before it starts</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Other specials</summary>
+        <div class="sec">
+          <ul>
+            <li><b>Picture / video request:</b> send it later tonight or when the card says. Delete or keep as you both prefer.</li>
+            <li><b>Finale:</b> don't do it now. It goes into the inventory until one of you is ready to finish tonight, then do exactly what it says. If two Finales come up, the one who finishes picks.</li>
+            <li><b>Step-by-step cards:</b> some cards come in labelled steps (Position, Do, Say, Finish...). Follow them in order, word for word where it says "Say".</li>
+            <li><b>Voice note:</b> record it as an audio message and send it. Your partner listens with headphones, or out loud in front of you.</li>
+            <li><b>Tasks for tomorrow:</b> some coupons carry over to the next day. Do them when the card says, without being reminded.</li>
+            <li><b>Pick a number:</b> when a card says "pick a number from 1 to 6", your partner picks without knowing what it's for.</li>
+            <li><b>Punishment:</b> carried out right away by the person who drew it.</li>
+            <li><b>For her / For him:</b> whoever draws the card reads it out; the person it names does it.</li>
+          </ul>
+        </div>
+      </details>
+
+      <p class="info-group">Guides</p>
+
+      <details>
+        <summary>Dirty talk</summary>
+        <div class="sec">
+          <p>Dirty talk isn't a performance. It's just saying out loud what you're feeling, wanting, and doing. Start small and build up.</p>
+          <h4>The ladder</h4>
+          <ul>
+            <li><b>1. Sounds:</b> don't hold back moans and breathing. It's the easiest dirty talk there is.</li>
+            <li><b>2. What you feel:</b> "That feels so good." "Right there." "Don't stop."</li>
+            <li><b>3. What you want:</b> "I want you on top." "Harder." "Use your mouth."</li>
+            <li><b>4. What you're going to do:</b> "I'm going to make you beg." "I'm going to take my time with you."</li>
+            <li><b>5. Filthy and specific:</b> name body parts and acts in your dirtiest words.</li>
+          </ul>
+          <h4>Kinds of dirty talk, with examples</h4>
+          <ul>
+            <li><b>Praise:</b> "You look so fucking good like this." "Good girl." "Good boy." "You taste amazing."</li>
+            <li><b>Commands:</b> "Get on your knees." "Look at me." "Don't you dare finish." "Open your legs."</li>
+            <li><b>Narration:</b> "I'm sliding into you so slowly." "Feel how hard you make me." "I can feel how wet you are."</li>
+            <li><b>Questions:</b> "Do you like that?" "Who does this belong to?" "How badly do you want it?" Make them answer.</li>
+            <li><b>Begging:</b> "Please, I need you." "Please let me finish." "Please don't stop."</li>
+            <li><b>Ownership:</b> "You're mine." "This is mine." "Tell me who you belong to."</li>
+            <li><b>Memories &amp; plans:</b> "I've been thinking about last night all day." "Tonight I'm going to..."</li>
+          </ul>
+          <h4>Tips</h4>
+          <ul>
+            <li>Say it into their ear, slowly and quietly. A low whisper beats a loud line.</li>
+            <li>Use their name. It hits harder than any word.</li>
+            <li>Watch their reaction. When a line makes them moan, say it again.</li>
+            <li>Start during the day with a text, so the evening starts already warm.</li>
+            <li>If it comes out silly, laugh together and keep going. Confidence comes from practice.</li>
+            <li>Mix soft and filthy: "I love you" right before something dirty is very powerful.</li>
+          </ul>
+          <h4>Lines for her</h4>
+          <ul>
+            <li>"I want you inside me."</li>
+            <li>"I'm so wet for you."</li>
+            <li>"Fuck me harder."</li>
+            <li>"Don't stop, I'm close."</li>
+            <li>"I want to taste you."</li>
+            <li>"Finish wherever you want."</li>
+            <li>"Look what you do to me."</li>
+          </ul>
+          <h4>Lines for him</h4>
+          <ul>
+            <li>"You're so wet for me."</li>
+            <li>"You feel incredible."</li>
+            <li>"Ride me."</li>
+            <li>"Look at me while you come."</li>
+            <li>"Tell me what you want."</li>
+            <li>"I'm going to make you come so hard."</li>
+            <li>"You're mine tonight."</li>
+          </ul>
+          <h4>Praise or degradation</h4>
+          <ul>
+            <li><b>Praise:</b> "Good girl." "Good boy." "You take it so well." "You're perfect." "I'm so proud of you."</li>
+            <li><b>Degradation:</b> "You're my slut." "Look how desperate you are." "Beg for it." "You're my toy." "You were made for this."</li>
+            <li>Many couples love both: degrade during, praise right after.</li>
+            <li>The answer and degradation cards help you find out which words land for your partner.</li>
+          </ul>
+          <h4>By text</h4>
+          <ul>
+            <li>"I'm still thinking about this morning."</li>
+            <li>"Wear something under your clothes for me today."</li>
+            <li>"Get home early. I have plans for you."</li>
+            <li>More in the "Sexting &amp; phone sex" guide.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Sexting &amp; phone sex</summary>
+        <div class="sec">
+          <h4>How to start</h4>
+          <ul>
+            <li>Start in the morning with something sweet and suggestive, and build up through the day.</li>
+            <li>Use what happened last night. Memories are the easiest sexts.</li>
+            <li>Ask questions. They keep the conversation going and make your partner do the talking.</li>
+          </ul>
+          <h4>From flirty to filthy</h4>
+          <ul>
+            <li>"I can't stop thinking about last night."</li>
+            <li>"Guess what I'm not wearing right now."</li>
+            <li>"Tonight, I want you to..."</li>
+            <li>"Tell me exactly what you'd do if I were there right now."</li>
+            <li>"I'm touching myself thinking about you."</li>
+            <li>"When you get home, don't say a word. Just take me to the bedroom."</li>
+          </ul>
+          <h4>Photos</h4>
+          <ul>
+            <li>Suggestive beats explicit early in the day: a strap, your lips, a shadow, a bit of skin.</li>
+            <li>Natural light and an angle from slightly above work best.</li>
+            <li>Tease what's coming. Save the full picture for later, or for in person.</li>
+            <li>Keep them in a hidden or locked album.</li>
+          </ul>
+          <h4>Voice notes</h4>
+          <ul>
+            <li>Whisper close to the microphone. Breathing alone is hot.</li>
+            <li>Say their name, and moan it.</li>
+            <li>Describe one thing you'll do to them tonight, slowly, in detail.</li>
+          </ul>
+          <h4>Phone sex, step by step</h4>
+          <ul>
+            <li><b>1. Set the scene:</b> where are you, what are you wearing, what are you doing right now.</li>
+            <li><b>2. Describe slowly</b> what you'd do if you were there.</li>
+            <li><b>3. Make them do it</b> to themselves, and tell you what it feels like.</li>
+            <li><b>4. Say what you hear</b> and what you're doing to yourself.</li>
+            <li><b>5. Finish together</b>, or tell them they can't finish until you're home.</li>
+          </ul>
+          <h4>Tips</h4>
+          <ul>
+            <li>Don't rush replies. Waiting is part of the tease.</li>
+            <li>Stop before they finish: they'll be counting the hours.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Worship</summary>
+        <div class="sec">
+          <p>Worship is slow, devoted attention to your partner's body with your mouth, hands and words. The goal is that they feel completely adored. There's no rush, and no finish line.</p>
+          <h4>How to worship</h4>
+          <ul>
+            <li>Have your partner lie back and do nothing. Their only job is to receive.</li>
+            <li>Start far from where they want you, and move closer very slowly.</li>
+            <li>Alternate kisses, licks, warm breath, gentle bites, and massage.</li>
+            <li>Talk while you do it: what you love, how they taste, how lucky you are.</li>
+            <li>Take at least 5 minutes on one area. It should feel almost too slow.</li>
+            <li>Watch their reactions and stay longer wherever they respond.</li>
+          </ul>
+          <h4>Feet</h4>
+          <ul>
+            <li>Wash or warm them first, then oil them up.</li>
+            <li>Massage the sole with both thumbs, heel to toes, then each toe.</li>
+            <li>Kiss the top of the foot and the ankle, lick along the arch, then suck each toe slowly.</li>
+            <li>Keep eye contact while you do it.</li>
+          </ul>
+          <h4>Breasts &amp; chest</h4>
+          <ul>
+            <li>Kiss around them in circles, getting closer without touching the nipples.</li>
+            <li>When you get there: lick, then suck, then a gentle bite. Alternate sides.</li>
+            <li>Use your hands on one side while your mouth is on the other.</li>
+          </ul>
+          <h4>Ass</h4>
+          <ul>
+            <li>Massage both cheeks with oil, deeply.</li>
+            <li>Kiss, bite and lick the cheeks, then spread them and slowly lick.</li>
+            <li>Tell them how much you love it.</li>
+          </ul>
+          <h4>Cock</h4>
+          <ul>
+            <li>Start with his inner thighs and balls: kiss, lick, gently suck.</li>
+            <li>Kiss along the shaft like you're savouring it, without taking it in.</li>
+            <li>Focus on the underside just below the head, the most sensitive spot.</li>
+            <li>Look up at him and tell him how good he tastes.</li>
+          </ul>
+          <h4>Pussy</h4>
+          <ul>
+            <li>Kiss her inner thighs and around her lips for a long time first.</li>
+            <li>Slow, broad licks with a flat tongue before you focus on her clit.</li>
+            <li>When she responds to something, keep doing exactly that.</li>
+            <li>Tell her how good she tastes and how much you love her body.</li>
+          </ul>
+          <h4>Neck &amp; ears</h4>
+          <ul>
+            <li>Kiss slowly from the collarbone up to the spot just behind the ear.</li>
+            <li>Breathe warm air into their ear, nibble the earlobe, then whisper.</li>
+          </ul>
+          <h4>Back</h4>
+          <ul>
+            <li>Kiss down the spine, one vertebra at a time, all the way to the dimples above the ass.</li>
+            <li>Drag your nails down the same path, then kiss it again.</li>
+          </ul>
+          <h4>Hands</h4>
+          <ul>
+            <li>Kiss the palm and the inside of the wrist.</li>
+            <li>Suck each finger slowly, one by one, looking at them.</li>
+          </ul>
+          <h4>Thighs</h4>
+          <ul>
+            <li>Kiss and lick the inner thigh from the knee upward, and stop just short.</li>
+            <li>Switch sides. Repeat until they're pulling you in.</li>
+          </ul>
+          <h4>Full body</h4>
+          <ul>
+            <li>Start at the feet and work up to the face, spending a minute on each area: calves, backs of the knees, thighs, hips, stomach, chest, arms, hands, neck, ears.</li>
+            <li>Then turn them over and do the back side.</li>
+          </ul>
+          <h4>For the one receiving</h4>
+          <ul>
+            <li>Let go. Don't try to give back. Make sounds, and guide with a hand in their hair.</li>
+            <li>Thank them afterwards. Worship goes both ways.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Dom &amp; sub</summary>
+        <div class="sec">
+          <p>The Dom leads and decides; the sub follows and gives up control. Either of you can take either role, and switching between nights is part of the fun.</p>
+          <h4>Before you start</h4>
+          <ul>
+            <li>Agree in one minute what's on the menu tonight and what isn't.</li>
+            <li>Pick titles if you want them: Sir, Ma'am, Master, Mistress, or just their name said a certain way.</li>
+            <li><b>Signals:</b> agree on a word that pauses everything. For gagged or tied scenes, use a non-verbal one: three taps on the bed or their body, or dropping something held in the hand. A hand squeeze from the Dom, answered with a squeeze back, is a quick way to check in without breaking the scene.</li>
+          </ul>
+          <h4>For the Dom</h4>
+          <ul>
+            <li><b>Be calm, not loud.</b> Dominance comes from a slow, steady voice and taking your time.</li>
+            <li><b>Give short, clear commands:</b> "Kneel." "Hands behind your back." "Look at me."</li>
+            <li><b>Praise obedience, correct disobedience.</b> A "good girl" or "good boy" when they obey, a mark or a spank when they don't.</li>
+            <li><b>Tease more than you give.</b> Make them wait, make them ask, make them earn it.</li>
+            <li><b>Have a plan, but watch them.</b> Their breathing and sounds tell you when to push and when to slow down.</li>
+            <li><b>Use rules and rituals:</b> eyes down, ask permission to touch or finish, answer every question with their title.</li>
+            <li><b>End with aftercare.</b> You took control; now take care of them.</li>
+          </ul>
+          <h4>For the sub</h4>
+          <ul>
+            <li>Commit to it. Obedience is the gift you're giving.</li>
+            <li>Answer every command: "Yes, Sir." "Yes, Ma'am." "Thank you."</li>
+            <li>Show what you love with sounds and body language, even when you can't speak.</li>
+            <li>Small acts of defiance are allowed, if you want to earn a punishment.</li>
+          </ul>
+          <h4>Things to do</h4>
+          <ul>
+            <li>Positions: kneel (knees, hands on thighs), present (face down, ass up), display (on your back, legs open)</li>
+            <li>Inspections, tasks, service, protocols for the night</li>
+            <li>Rewards: touch, praise, an orgasm. Punishments: spanks, marks, denial, corner time</li>
+            <li>Orgasm control: they ask, you decide</li>
+          </ul>
+          <h4>Rule ideas</h4>
+          <ul>
+            <li>Ask before you touch yourself, and before you finish.</li>
+            <li>Eyes down unless told otherwise.</li>
+            <li>Answer every question with a title.</li>
+            <li>Kneel when your partner walks into the room.</li>
+            <li>No underwear at home.</li>
+            <li>Say "thank you" for every spank.</li>
+            <li>Send a good-morning message every day.</li>
+          </ul>
+          <h4>Punishment ideas</h4>
+          <ul>
+            <li>Spanks, counted out loud</li>
+            <li>Corner time, naked, hands behind the head</li>
+            <li>Writing lines: "I will ask before I finish." ×20</li>
+            <li>Kneeling while your partner watches something</li>
+            <li>Denial: no finishing tonight</li>
+            <li>Marks on the tally</li>
+            <li>A plug for an hour, or a chore done naked</li>
+            <li>Losing a privilege: no touching your partner until tomorrow</li>
+          </ul>
+          <h4>Reward ideas</h4>
+          <ul>
+            <li>Permission to finish</li>
+            <li>Their favorite act, for as long as they want</li>
+            <li>Praise and cuddles</li>
+            <li>Choosing the next position</li>
+            <li>A coupon of their choice</li>
+            <li>Being allowed to touch</li>
+          </ul>
+          <h4>Plan a scene</h4>
+          <ul>
+            <li><b>1. Theme:</b> inspection, interrogation, service, worship, punishment.</li>
+            <li><b>2. Opening:</b> how it starts. A command at the door, a text during the day, an outfit laid out on the bed.</li>
+            <li><b>3. Rules:</b> two or three for the scene. Silence, titles, positions.</li>
+            <li><b>4. Build-up:</b> two or three things you'll do, each more intense than the last.</li>
+            <li><b>5. Ending:</b> a reward or a punishment, then release them from the role.</li>
+            <li><b>6. Aftercare.</b></li>
+            <li>15 to 30 minutes is plenty. Tell your partner only the first instruction.</li>
+          </ul>
+          <h4>Common mistakes</h4>
+          <ul>
+            <li>Being mean instead of dominant. Control is hot; coldness isn't.</li>
+            <li>Rushing. A Dom who takes their time is far more intense.</li>
+            <li>Taking a laugh too seriously. Laugh, then slip back into the role.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Teasing &amp; edging</summary>
+        <div class="sec">
+          <h4>Building anticipation</h4>
+          <ul>
+            <li>Start hours before with texts, a look, or a touch in passing.</li>
+            <li>Touch everywhere except where they want you most.</li>
+            <li>Slow down exactly when they want you to speed up.</li>
+            <li>Tell them what you're going to do, then make them wait for it.</li>
+          </ul>
+          <h4>How to edge</h4>
+          <ul>
+            <li>Bring them up to about 8 out of 10, then stop or slow right down.</li>
+            <li>Wait 20 to 30 seconds until they've cooled to about 5, then start again.</li>
+            <li>Repeat 3 to 5 times. The final orgasm is much more intense.</li>
+            <li><b>Signs they're close:</b> faster breathing, tensing muscles, pushing hips, curling toes. He gets harder and twitches; she tightens and her legs shake.</li>
+          </ul>
+          <h4>Denial &amp; ruined orgasms</h4>
+          <ul>
+            <li><b>Denial:</b> edge them, then end there. No finishing tonight, or until you say so.</li>
+            <li><b>Ruined orgasm:</b> stop all touch the instant they hit the point of no return. They finish, but without the pleasure.</li>
+          </ul>
+          <h4>Tips</h4>
+          <ul>
+            <li>Make them ask for permission, and say no sometimes.</li>
+            <li>Use countdowns: "You can finish at zero... 10, 9, 8..." and restart whenever you want.</li>
+            <li>Combine with dirty talk: describe what you'd do if you let them finish.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Oral technique</summary>
+        <div class="sec">
+          <h4>Going down on her</h4>
+          <ul>
+            <li>Start slowly on her inner thighs and around her lips.</li>
+            <li>Use slow, broad licks with a flat tongue, then focus on the clit with circles, side to side, or gentle sucking.</li>
+            <li>When she responds to something, keep doing exactly that, at the same speed. Don't change what's working.</li>
+            <li>Add one or two fingers inside, curled upward in a "come here" motion.</li>
+            <li>Keep going through her orgasm, then slow down gently.</li>
+          </ul>
+          <h4>Going down on him</h4>
+          <ul>
+            <li>Use your hand and mouth together: your hand follows your mouth.</li>
+            <li>Lots of saliva. Wet is better.</li>
+            <li>The underside, just below the head, is the most sensitive spot.</li>
+            <li>Don't forget his balls: lick and gently suck them.</li>
+            <li>Vary speed and depth, and look up at him.</li>
+          </ul>
+          <h4>Deepthroat</h4>
+          <ul>
+            <li>Lie on your back with your head off the edge of the bed. This straightens your throat.</li>
+            <li>Breathe through your nose, relax your throat, and go deeper a little at a time.</li>
+            <li>Gagging is normal. Pull back, breathe, and try again.</li>
+          </ul>
+          <h4>Face sitting &amp; 69</h4>
+          <ul>
+            <li>The one on top controls the pressure. Hold the headboard and grind at your own pace.</li>
+            <li>The one underneath holds their hips to guide them. Lift slightly every so often to breathe.</li>
+            <li>69 lying on your sides is easier and lasts longer.</li>
+          </ul>
+          <h4>Rimming</h4>
+          <ul>
+            <li>Shower first, and it's much easier to relax into.</li>
+            <li>Start by kissing and biting the cheeks, then spread them with your hands.</li>
+            <li>Broad, flat licks first, then circles with the tip of your tongue.</li>
+            <li>Combine it with a hand on her clit or stroking him.</li>
+          </ul>
+          <h4>Toys during oral</h4>
+          <ul>
+            <li>A vibrator on her clit while you lick lower, or the other way around.</li>
+            <li>A finger or a small toy inside while your mouth works.</li>
+            <li>A vibrating cock ring on him while she sucks. She feels the buzz too.</li>
+            <li>A plug in either of you makes everything more intense.</li>
+          </ul>
+          <h4>Finishing</h4>
+          <ul>
+            <li>Decide where: mouth, face, chest, or wherever they point.</li>
+            <li>Keep moving through the orgasm, then slow right down. It gets very sensitive.</li>
+            <li>Swallow, show, share in a kiss, or let it drip. Make it part of the show.</li>
+            <li>Eye contact at the end is everything.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Hands</summary>
+        <div class="sec">
+          <h4>Handjob</h4>
+          <ul>
+            <li>Lube or oil. Dry hands don't work.</li>
+            <li>Ask him to show you his own grip and speed first, then copy it.</li>
+            <li>Full grip, and twist slightly as you pass over the head.</li>
+            <li>Stack both hands for full length, or use one on the shaft and one on his balls.</li>
+            <li>Focus on the underside just below the head.</li>
+            <li>When he gets close, keep the exact same rhythm. Don't speed up or change anything.</li>
+          </ul>
+          <h4>Fingering</h4>
+          <ul>
+            <li>Short nails and wet fingers.</li>
+            <li>Start outside: stroke her lips, then circle her clit lightly.</li>
+            <li>One finger, then two, slowly.</li>
+            <li>Curl them toward her front wall in a "come here" motion for the G-spot.</li>
+            <li>Thumb on her clit at the same time, and your other palm pressing on her lower belly.</li>
+            <li>Find a rhythm she likes and keep it steady.</li>
+          </ul>
+          <h4>Prostate with fingers</h4>
+          <ul>
+            <li>Lots of lube. Massage outside first, then slide one finger in slowly.</li>
+            <li>About a finger's length in, curl toward his belly. You'll feel a firm, walnut-sized spot.</li>
+            <li>Gentle pressure and slow "come here" strokes. No poking.</li>
+            <li>Stroke him or suck him at the same time.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>G-spot, squirting &amp; multiples</summary>
+        <div class="sec">
+          <h4>Finding the G-spot</h4>
+          <ul>
+            <li>A few centimetres inside, on the front wall (toward her belly).</li>
+            <li>It feels slightly ridged and swells when she's aroused, so foreplay first.</li>
+          </ul>
+          <h4>Squirting, step by step</h4>
+          <ul>
+            <li>Towels down, and she empties her bladder beforehand so she can relax.</li>
+            <li>Get her very turned on first: oral, clit play, maybe one orgasm already.</li>
+            <li>Two fingers curled up, firm and fast "come here" strokes once the spot is swollen.</li>
+            <li>His other hand presses down on her lower belly.</li>
+            <li>A wand on her clit at the same time helps a lot.</li>
+            <li>She'll feel like she needs to pee. That's the moment: push out instead of holding back.</li>
+            <li>It doesn't happen every time. Trying is half the fun.</li>
+          </ul>
+          <h4>Multiple orgasms for her</h4>
+          <ul>
+            <li>After the first, don't stop. Slow right down and lighten your touch.</li>
+            <li>Move to a different spot for a moment (G-spot, nipples, thighs), then build back up.</li>
+            <li>Switch the kind of touch: mouth, then fingers, then a toy.</li>
+          </ul>
+          <h4>His second round</h4>
+          <ul>
+            <li>Give him a few minutes. Kiss and touch everywhere except his cock.</li>
+            <li>Then slow oral or hands. Don't rush it.</li>
+            <li>Edging before the first round makes the second come easier.</li>
+            <li>A cock ring helps him stay hard.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Anal &amp; plugs</summary>
+        <div class="sec">
+          <h4>The basics</h4>
+          <ul>
+            <li><b>Lube, lots of it.</b> Silicone lube lasts longest; use water-based lube with silicone toys.</li>
+            <li><b>Arousal first.</b> Anal feels much better when the receiver is already very turned on.</li>
+            <li><b>Warm up:</b> massage the outside, then one finger, slowly. Wait until they relax before going further.</li>
+            <li><b>Breathe out</b> while something slides in. It helps the muscles relax.</li>
+            <li><b>The receiver controls</b> the depth and speed at first. Pushing back onto it is easier than being pushed into.</li>
+            <li>Only use toys with a flared base.</li>
+            <li>Never go from the ass to the pussy without washing or a new condom.</li>
+          </ul>
+          <h4>Plug training</h4>
+          <ul>
+            <li>Start with the smallest plug, for 10 to 15 minutes.</li>
+            <li>Increase the time first, then the size, over several days.</li>
+            <li>Wear it during foreplay, oral, or sex. The fullness makes everything more intense.</li>
+          </ul>
+          <h4>Pegging &amp; prostate</h4>
+          <ul>
+            <li>The prostate is a few centimetres inside, toward his belly. Curl your finger forward.</li>
+            <li>Start with fingers, then a small dildo in a harness, with plenty of lube.</li>
+            <li>Let him push back onto you at first, then take over the rhythm.</li>
+            <li>Reach around and stroke him at the same time.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Rough play</summary>
+        <div class="sec">
+          <h4>Spanking</h4>
+          <ul>
+            <li>Aim for the lower, fleshy part of the ass, where it meets the thighs. Avoid the lower back and tailbone.</li>
+            <li>Warm up with lighter spanks before going hard.</li>
+            <li>A cupped hand gives a deep thud; a flat hand stings.</li>
+            <li>Rub the spot between spanks, alternate cheeks, and make them count out loud.</li>
+          </ul>
+          <h4>Hair pulling</h4>
+          <ul>
+            <li>Grab a full handful at the base of the skull, close to the scalp.</li>
+            <li>Pull steadily to tilt their head back rather than yanking.</li>
+          </ul>
+          <h4>Choking</h4>
+          <ul>
+            <li>Place your hand on the sides of the neck, never on the front over the windpipe.</li>
+            <li>Squeeze lightly for a few seconds, then release. Watch their face the whole time.</li>
+            <li>A hand just resting on the throat already gives a strong feeling of control.</li>
+          </ul>
+          <h4>Pinning &amp; manhandling</h4>
+          <ul>
+            <li>Hold their wrists above their head with one hand, and keep the other free.</li>
+            <li>Put your body weight on their hips, not their chest.</li>
+            <li>Move them by the hips, waist, or hair, firmly and confidently.</li>
+          </ul>
+          <h4>Face slapping</h4>
+          <ul>
+            <li>Open palm on the fleshy part of the cheek. Never the ears, nose, eyes, or jaw.</li>
+            <li>Light: it's about the sound and the shock, not pain.</li>
+            <li>Hold their chin with your other hand to steady their head.</li>
+            <li>Follow it with a kiss or praise.</li>
+          </ul>
+          <h4>Biting &amp; scratching</h4>
+          <ul>
+            <li>Bite muscle (shoulders, thighs, ass), not bone. Start soft and build up.</li>
+            <li>Scratch down the back or thighs with your nails, slowly.</li>
+          </ul>
+          <h4>Reading your partner</h4>
+          <ul>
+            <li>Moaning, pushing back into it, and asking for more mean keep going.</li>
+            <li>Flinching away or going quiet mean slow down.</li>
+            <li>"Harder?" is a check-in and dirty talk at the same time.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Bondage basics</summary>
+        <div class="sec">
+          <h4>What to use</h4>
+          <ul>
+            <li>Soft scarves, ties, a bathrobe belt, stockings, or velcro cuffs.</li>
+            <li>Under-the-mattress restraints for spread-eagle ties.</li>
+            <li>Avoid thin rope, zip ties, or anything that cuts in.</li>
+          </ul>
+          <h4>Simple ties</h4>
+          <ul>
+            <li><b>Wrists together</b> in front, or behind the back.</li>
+            <li><b>Wrists to the headboard</b> above the head.</li>
+            <li><b>Spread eagle:</b> wrists and ankles to the four corners of the bed.</li>
+            <li><b>Wrists to ankles:</b> each wrist tied to the ankle on the same side, legs bent and open.</li>
+            <li><b>To a chair:</b> wrists behind the back of the chair, ankles to the legs.</li>
+          </ul>
+          <h4>Tips</h4>
+          <ul>
+            <li>You should be able to fit two fingers under any tie.</li>
+            <li>Check their hands now and then: tingling or cold hands mean loosen it.</li>
+            <li>Keep scissors nearby so you can get them out quickly.</li>
+            <li>Never tie anything around the neck.</li>
+            <li>Arms above the head get tired. Change position after 15 to 20 minutes.</li>
+          </ul>
+          <h4>Once they're tied</h4>
+          <ul>
+            <li>Add a blindfold. Tease, edge, use toys, or worship them slowly.</li>
+            <li>Describe what you're about to do before you do it.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Sensation &amp; temperature</summary>
+        <div class="sec">
+          <p>Sensation play is about contrast: hot and cold, soft and rough, slow and sudden.</p>
+          <h4>Ice</h4>
+          <ul>
+            <li>Drag an ice cube along the neck, nipples, and inner thighs, then follow with warm breath.</li>
+            <li>Hold ice in your mouth, swallow it, then go down on them with a cold tongue.</li>
+          </ul>
+          <h4>Warmth</h4>
+          <ul>
+            <li>Warm oil poured slowly onto the back or chest.</li>
+            <li>A sip of hot tea held in your mouth just before oral.</li>
+            <li>A warm towel pressed over their body after something cold.</li>
+          </ul>
+          <h4>Wax</h4>
+          <ul>
+            <li>Use massage candles or low-temperature soy candles only, not regular household candles.</li>
+            <li>Test a drop on your own wrist first.</li>
+            <li>The higher you hold it, the cooler the drop lands. Start high and move lower.</li>
+            <li>Back, chest, stomach and thighs work best. Keep it away from the face.</li>
+            <li>Massage the oil in afterwards, or peel the wax off slowly.</li>
+          </ul>
+          <h4>Textures</h4>
+          <ul>
+            <li>Feather, silk scarf, soft brush, leather, your hair, your nails, a pinwheel.</li>
+            <li>Alternate two of them: soft, then sharp, then soft again.</li>
+          </ul>
+          <h4>Sensory deprivation</h4>
+          <ul>
+            <li>A blindfold and headphones make every touch feel stronger.</li>
+            <li>Be unpredictable: change where, how and when you touch them.</li>
+            <li>Silence between touches builds tension. Make them wait.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Striptease &amp; lap dance</summary>
+        <div class="sec">
+          <h4>Setting it up</h4>
+          <ul>
+            <li>Dim lights, one sturdy armless chair, and a song you love that's about 3 minutes long.</li>
+            <li>Wear layers with easy clasps: something to open, something to slide off, something to leave on until the end.</li>
+          </ul>
+          <h4>The striptease</h4>
+          <ul>
+            <li>Move at half the speed you think. Slow is sexy.</li>
+            <li>Hold eye contact, then turn away when you unhook something.</li>
+            <li>Show, then cover. Lift a hem, then let it fall back.</li>
+            <li>Run your own hands over your body before you take each piece off.</li>
+            <li>Toss each item at them, or hand it to them.</li>
+            <li>Leave the last piece on for longer than they can stand.</li>
+          </ul>
+          <h4>The lap dance</h4>
+          <ul>
+            <li>They sit with their hands at their sides. No touching until you say.</li>
+            <li>Get close without touching, then just brush against them.</li>
+            <li>Straddle them facing them and grind slowly, then turn and grind facing away.</li>
+            <li>Let your hair fall over their face, and whisper in their ear.</li>
+            <li>You decide when the no-touching rule ends.</li>
+          </ul>
+          <h4>For him</h4>
+          <ul>
+            <li>Same rules: unbutton the shirt slowly, take your time with the belt.</li>
+            <li>Confidence beats moves. A grin is fine.</li>
+          </ul>
+          <h4>Confidence</h4>
+          <ul>
+            <li>Pick a song that makes you feel good, not the "sexiest" one.</li>
+            <li>A drink helps. Laughing is fine. Your partner is already into you.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Positions guide</summary>
+        <div class="sec">
+          <h4>Pillows</h4>
+          <ul>
+            <li>A pillow under her hips transforms missionary, prone positions, and oral.</li>
+            <li>A firm wedge pillow is one of the best sex toys you can buy.</li>
+          </ul>
+          <h4>Angles &amp; depth</h4>
+          <ul>
+            <li>Legs up or knees to chest: deeper.</li>
+            <li>Legs together: tighter.</li>
+            <li>Her on top grinding forward: more clit contact.</li>
+            <li>Short, shallow strokes: more G-spot.</li>
+          </ul>
+          <h4>Speed &amp; rhythm</h4>
+          <ul>
+            <li>Alternate slow and deep with fast and shallow.</li>
+            <li>Pauses are powerful. Stop completely, hold, then start again.</li>
+            <li>Whoever is close usually wants the rhythm to stay exactly the same.</li>
+          </ul>
+          <h4>Switching smoothly</h4>
+          <ul>
+            <li>Missionary → lotus → cowgirl, without separating.</li>
+            <li>Doggy → flatiron → spooning, sinking down step by step.</li>
+            <li>Make it a game: switch position at every new song.</li>
+          </ul>
+          <h4>Height differences</h4>
+          <ul>
+            <li>Use a step, a thick book, the edge of the bed, or bend your knees.</li>
+          </ul>
+          <h4>Hands free</h4>
+          <ul>
+            <li>Reverse lean-back, spooning, kneeling upright, and doggy all leave a hand free for her clit, or for a toy.</li>
+          </ul>
+          <h4>Using the Position Decider</h4>
+          <ul>
+            <li>Set the mood and who leads, generate, and hold it for at least two minutes before judging.</li>
+            <li>Try one new position every game night.</li>
+            <li>Read the tip and the spice line: they turn a basic position into a new one.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Role-play</summary>
+        <div class="sec">
+          <h4>Setting it up</h4>
+          <ul>
+            <li>Agree in one minute: who you are, where you are, and what the tension is.</li>
+            <li>One small prop is enough: an outfit, glasses, a new name, a tie.</li>
+            <li>Start the scene from a door: one of you walks in already in character.</li>
+            <li>If someone laughs, laugh together and slip back in.</li>
+          </ul>
+          <h4>Scenes to start with</h4>
+          <ul>
+            <li><b>Strangers at a bar:</b> "Is this seat taken?"</li>
+            <li><b>First date again:</b> pretend you just met and can't keep your hands off each other.</li>
+            <li><b>Massage therapist &amp; client:</b> "Just relax. Tell me if you want me to go lower."</li>
+            <li><b>Boss &amp; employee:</b> "Close the door. We need to talk about your performance."</li>
+            <li><b>Professor &amp; student:</b> "There might be another way to improve your grade."</li>
+            <li><b>Photographer &amp; model:</b> "Lose the top. Now look at the camera."</li>
+            <li><b>Cop &amp; suspect:</b> "Hands on the wall. I need to search you."</li>
+            <li><b>Room service:</b> "You ordered something special?"</li>
+          </ul>
+          <h4>Tips</h4>
+          <ul>
+            <li>Commit to the voice and the body language of your character.</li>
+            <li>Give your character a goal: seduce, resist, punish, impress.</li>
+            <li>Let the scene escalate slowly. Resistance makes giving in hotter.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Aftercare</summary>
+        <div class="sec">
+          <p>Aftercare is how you come back down together after intense play. It makes the next time even better.</p>
+          <h4>Body</h4>
+          <ul>
+            <li>Water and a snack, a blanket, and a cuddle.</li>
+            <li>Clean each other up, or take a warm bath or shower together.</li>
+            <li>Lotion or something cool on spanked or bitten skin.</li>
+            <li>Untie and massage wrists, shoulders, and jaw.</li>
+          </ul>
+          <h4>Mind</h4>
+          <ul>
+            <li>Praise: "You were incredible." "I loved how you..."</li>
+            <li>Stay close, and don't jump straight to your phone.</li>
+            <li>Talk about the best moment of the night.</li>
+          </ul>
+          <h4>The next day</h4>
+          <ul>
+            <li>Send a message: what you loved, and what you'd like to repeat.</li>
+            <li>Check any marks or sore spots together.</li>
+            <li>Some people feel a low mood a day later after an intense scene. Extra affection helps.</li>
+            <li>The Dom needs aftercare too.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
   </section>
 
   <!-- MANAGE CARDS -->
@@ -111,7 +945,7 @@
       <label>Text
         <textarea id="editText" rows="5" required></textarea>
       </label>
-      <p class="fine left" id="editHint">For special cards, start with "Redeem later:", "Picture request:", "Video request:" or "Punishment:". For one person only, start with "For her:" or "For him:".</p>
+      <p class="fine left" id="editHint">For special cards, start with "Redeem later:", "Keep this:", "Finale:", "Picture request:", "Video request:", "Voice note:" or "Punishment:". For step-by-step cards, write [Label] before each step, e.g. "[Do] ... [Say] ...". For one person only, start with "For her:" or "For him:".</p>
       <div class="dialog-actions">
         <button type="button" class="secondary" id="editCancel">Cancel</button>
         <button type="submit" class="primary small" id="editSave">Save</button>
