@@ -386,3 +386,18 @@ dialog select, dialog textarea {
 }
 dialog textarea { resize: vertical; line-height: 1.4; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+/* ---------- Position roulette button on a card ---------- */
+.roulette-btn {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--rose) 60%, transparent);
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+  color: var(--rose);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

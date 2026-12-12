@@ -97,9 +97,11 @@ function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 // ---------- navigation ----------
 let currentScreen = "home";
 let invReturn = "home"; // where the inventory's Back button goes
+let posReturn = "home"; // where the Position Decider's Back button goes
 function go(screen) {
   if (screen === "game" && !hasPlayers()) screen = "setup";
   if (screen === "inventory" && currentScreen !== "inventory") invReturn = currentScreen;
+  if (screen === "positions" && currentScreen !== "positions") posReturn = currentScreen;
   currentScreen = screen;
   document.querySelectorAll(".screen").forEach((s) => (s.hidden = s.id !== screen));
   window.scrollTo(0, 0);
@@ -264,6 +266,11 @@ function toggleRedeemed(id) {
   renderInventory();
 }
 $("#invBack").addEventListener("click", () => go(invReturn === "inventory" ? "home" : invReturn));
+$("#posBack").addEventListener("click", () => {
+  // a roulette card only borrowed the filters: put back the ones you saved
+  if (rouletteActive) { filters = savedFilters(); rouletteActive = false; }
+  go(posReturn === "positions" ? "home" : posReturn);
+});
 
 function remainingFor(level, cards) {
   const used = new Set(session.used);
@@ -332,6 +339,7 @@ function renderCurrentCard(cards) {
     ),
     ...(label ? [el("p", { class: "card-sub", style: LABEL_COLORS[label] ? "color:" + LABEL_COLORS[label] : "" }, label)] : []),
     renderBody(body),
+    ...(/Position Decider/.test(card.text) ? [el("button", { class: "roulette-btn", onclick: () => openRoulette(card.text) }, "Open Position Decider")] : []),
     ...saved.map((it) => typeof it === "string"
       ? el("p", { class: "card-saved" }, "Saved to " + playerName(it) + "'s inventory")
       : el("p", { class: "card-saved" }, whoLine(it, false) + " · saved in " + playerName(it.holder) + "'s inventory"))
@@ -430,10 +438,26 @@ $("#newGameBtn").addEventListener("click", () => {
 //  POSITION DECIDER
 // ============================================================
 const FILTER_LABELS = { type: "Position", location: "Location", intimacy: "Intimacy", intensity: "Intensity", lead: "Who leads" };
-let filters = Object.assign({ type: "Any", location: "Any", intimacy: "Any", intensity: "Any", lead: "Any" }, load(KEY_FILTERS, {}));
-// forget saved filter values that no longer exist
-for (const k of Object.keys(FILTER_LABELS)) {
-  if (filters[k] !== "Any" && !POSITION_FILTERS[k].includes(filters[k])) filters[k] = "Any";
+function savedFilters() {
+  const f = Object.assign({ type: "Any", location: "Any", intimacy: "Any", intensity: "Any", lead: "Any" }, load(KEY_FILTERS, {}));
+  for (const k of Object.keys(FILTER_LABELS)) if (f[k] !== "Any" && !POSITION_FILTERS[k].includes(f[k])) f[k] = "Any";
+  return f;
+}
+let filters = savedFilters();
+let rouletteActive = false;
+
+// Position roulette card: "[Filter] Kinky" sets that one filter (the rest Any),
+// without touching the filters you saved, then rolls a position.
+function openRoulette(text) {
+  const m = text.match(/\[Filter\]\s*([^\[]+)/);
+  // older cards just name a filter in the sentence, e.g. "Generate an Athletic position"
+  const value = m ? m[1].trim().replace(/\.$/, "")
+    : Object.values(POSITION_FILTERS).flat().find((v) => text.includes(v)) || null;
+  filters = { type: "Any", location: "Any", intimacy: "Any", intensity: "Any", lead: "Any" };
+  for (const k of Object.keys(FILTER_LABELS)) if (value && POSITION_FILTERS[k].includes(value)) filters[k] = value;
+  rouletteActive = true;
+  go("positions");
+  generatePosition();
 }
 
 function matchingPositions() {
@@ -450,7 +474,7 @@ function renderFilters() {
     for (const value of ["Any", ...POSITION_FILTERS[key]]) {
       chips.append(el("button", {
         class: "chip" + (filters[key] === value ? " active" : ""),
-        onclick: () => { filters[key] = value; save(KEY_FILTERS, filters); renderFilters(); }
+        onclick: () => { filters[key] = value; rouletteActive = false; save(KEY_FILTERS, filters); renderFilters(); }
       }, value));
     }
     wrap.append(el("div", { class: "filter-group" }, el("p", { class: "filter-label" }, FILTER_LABELS[key]), chips));
